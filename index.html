@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="id">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Web GIS Pertanian Sleman</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Georgia', 'Times New Roman', serif;
+            background-color: #f5f9f5;
+            color: #2d4a2d;
+            line-height: 1.6;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+        }
+        
+
+        * {
+            box-sizing: border-box;
+        }
+
+        .container {
+            width: 100%;
+            min-height: 100vh;
+            overflow-y: visible;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, #2d6a2d 0%, #3d8a3d 100%);
+            color: white;
+            padding: 50px 20px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            margin: 0 0 15px 0;
+            font-size: 32px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .subtitle {
+            margin: 0;
+            font-size: 18px;
+            font-weight: normal;
+            opacity: 0.95;
+        }
+
+        /* Section styling */
+        section {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            overflow: hidden;
+        }
+
+        section h2 {
+            color: #2d6a2d;
+            font-size: 28px;
+            margin-bottom: 25px;
+            border-bottom: 3px solid #4a8f4a;
+            padding-bottom: 12px;
+            display: inline-block;
+        }
+
+        /* Map section */
+        .map-section {
+            max-width: 100% !important;
+            width: 100%;
+            margin: 0;
+        }
+
+        .map-container {
+            height: calc(100vh - 220px); /* kurangi tinggi header */
+            min-height: 500px;
+            max-height: none;
+        }
+
+        .map-container iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .map-note {
+            font-size: 14px;
+            color: #5a7a5a;
+            font-style: italic;
+            text-align: center;
+        }
+
+        /* Info section */
+        .info-section {
+            background: linear-gradient(135deg, #ffffff 0%, #f0f8f0 100%);
+            border-radius: 12px;
+            padding: 35px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+            border-left: 5px solid #4a8f4a;
+        }
+
+        .info-section p {
+            text-align: justify;
+            font-size: 17px;
+            line-height: 1.9;
+        }
+
+        /* Image sections */
+        .image-section {
+            background: white;
+            border-radius: 12px;
+            padding: 35px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+            transition: transform 0.3s ease;
+        }
+
+        .image-section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+        }
+
+        .image-placeholder {
+            padding: 10px;
+        }
+
+        .image-placeholder img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 10px;
+        }
+
+        .image-placeholder-text {
+            text-align: center;
+            color: #4a8f4a;
+            font-size: 18px;
+        }
+
+        .image-caption {
+            font-size: 15px;
+            color: #5a7a5a;
+            font-style: italic;
+            line-height: 1.7;
+        }
+
+        /* Region info - Cards */
+        .region-info {
+            padding: 30px 20px;
+            margin-bottom: 30px;
+        }
+
+        .region-info h2 {
+            text-align: center;
+            margin: 0 auto 50px;
+            display: block;
+        }
+
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .info-card {
+            background: white;
+            border-radius: 16px;
+            padding: 40px 30px;
+            text-align: center;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+            transition: all 0.4s ease;
+            border-top: 5px solid #4a8f4a;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .info-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #2d6a2d, #4a8f4a, #2d6a2d);
+            transform: scaleX(0);
+            transition: transform 0.4s ease;
+        }
+
+        .info-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .info-card:hover {
+            transform: translateY(-12px);
+            box-shadow: 0 12px 30px rgba(74,143,74,0.25);
+        }
+
+        .card-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 25px;
+            background: linear-gradient(135deg, #4a8f4a, #2d6a2d);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(74,143,74,0.3);
+        }
+
+        .card-number {
+            font-size: 48px;
+            font-weight: bold;
+            color: #2d6a2d;
+            margin: 20px 0 15px;
+            line-height: 1;
+        }
+
+        .card-label {
+            font-size: 17px;
+            color: #5a7a5a;
+            line-height: 1.6;
+            font-weight: 500;
+        }
+
+        /* Footer */
+        footer {
+            background: linear-gradient(135deg, #2d6a2d 0%, #3d8a3d 100%);
+            color: white;
+            text-align: center;
+            padding: 35px 20px;
+            box-shadow: 0 -4px 6px rgba(0,0,0,0.1);
+        }
+
+        .footer-author {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .footer-institution {
+            font-size: 15px;
+            margin-bottom: 15px;
+            opacity: 0.95;
+        }
+
+        .footer-copyright {
+            font-size: 13px;
+            opacity: 0.85;
+            border-top: 1px solid rgba(255,255,255,0.3);
+            padding-top: 15px;
+            margin-top: 15px;
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <div class="container"><!-- Header -->
+   <header>
+    <h1 id="main-title">Peta Persebaran Persawahan dan Kemiringan Lereng di Kabupaten Sleman Tahun 2025</h1>
+    <p class="subtitle" id="subtitle">Web GIS Informasi Pertanian Kabupaten Sleman</p>
+   </header><!-- Map Section -->
+   <section class="map-section">
+    <h2>Peta Interaktif</h2>
+    <div class="map-container"><iframe src="https://lisanafrathiloya.github.io/Sawah_Sleman/" title="Peta Web GIS Persawahan Sleman"></iframe>
+    </div>
+    <p class="map-note">Peta menampilkan batas administrasi wilayah Kabupaten Sleman</p>
+   </section><!-- Map Description -->
+   <section>
+    <div class="info-section">
+     <h2>Informasi Peta</h2>
+     <p id="map-description">Peta ini merupakan peta informasi spasial yang menampilkan persebaran wilayah persawahan di Kabupaten Sleman serta kondisi kemiringan lereng sebagai faktor pendukung pertanian.</p>
+    </div>
+   <!-- Slope Analysis -->
+<section>
+
+  <!-- CARD 1: Peta Kemiringan Lereng -->
+  <div class="image-section">
+    <h2 id="slope-title">Peta Klasifikasi Kemiringan Lereng</h2>
+
+    <div class="image-placeholder">
+      <img src="img/lereng.png" alt="Peta Klasifikasi Kemiringan Lereng">
+    </div>
+
+    <p class="image-caption" id="slope-description">
+      Analisis kemiringan lereng digunakan untuk mengetahui tingkat kesesuaian lahan terhadap aktivitas persawahan.
+    </p>
+  </div>
+
+  <!-- CARD 2: Legenda Klasifikasi Lereng -->
+  <div class="image-section">
+    <h3 style="color:#2d6a2d; margin-bottom:15px;">
+      Klasifikasi Kemiringan Lereng (Hasil Analisis QGIS)
+    </h3>
+
+    <div class="image-placeholder">
+      <img src="img/legenda_lereng.png" alt="Legenda Klasifikasi Kemiringan Lereng">
+    </div>
+
+    <ul style="margin-top:20px; padding-left:20px; line-height:1.9;">
+      <li><strong>0 – 1 (Hijau)</strong> : Datar — <em>sangat sesuai untuk persawahan</em></li>
+      <li><strong>1 – 2 (Oranye)</strong> : Landai</li>
+      <li><strong>2 – 3 (Kuning)</strong> : Agak Curam</li>
+      <li><strong>3 – 4 (Hijau Muda)</strong> : Curam</li>
+      <li><strong>4 – 5 (Merah)</strong> : Sangat Curam — <em>tidak sesuai untuk sawah</em></li>
+    </ul>
+  </div>
+
+</section>
+
+   </section><!-- Rice Field Classification -->
+   <section>
+    <div class="image-section">
+     <h2 id="classification-title">Klasifikasi Wilayah Persawahan</h2>
+     <div class="image-placeholder">
+       <img src="img/persawahan.png">
+      </div>
+     </div>
+     <p class="image-caption" id="classification-description">Wilayah persawahan diklasifikasikan berdasarkan karakteristik lahan dan kondisi topografi.</p>
+    </div>
+   </section><!-- Region Information - Cards -->
+   <section>
+    <div class="region-info">
+     <h2 id="info-title">Informasi Wilayah Kabupaten Sleman</h2>
+     <div class="cards-container"><!-- Card 1: Jumlah Kecamatan -->
+      <div class="info-card">
+       <div class="card-icon">
+        <svg width="40" height="40" viewbox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 5L5 15V30L20 35L35 30V15L20 5Z" stroke="white" stroke-width="2" fill="none" /> <circle cx="20" cy="20" r="3" fill="white" />
+        </svg>
+       </div>
+       <div class="card-number" id="districts-number">
+        17
+       </div>
+       <div class="card-label">
+        Kecamatan di Kabupaten Sleman
+       </div>
+      </div><!-- Card 2: Luas Lahan -->
+      <div class="info-card">
+       <div class="card-icon">
+        <svg width="40" height="40" viewbox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="5" y="10" width="30" height="25" stroke="white" stroke-width="2" fill="none" /> <path d="M10 15H15M10 20H15M10 25H15" stroke="white" stroke-width="2" /> <path d="M20 15H30M20 20H30M20 25H30" stroke="white" stroke-width="2" />
+        </svg>
+       </div>
+       <div class="card-number" id="land-area">
+        15.918
+       </div>
+       <div class="card-label">
+        Hektar Lahan Persawahan<br>
+        (Tahun 2025)
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- Footer -->
+   <footer>
+    <div class="footer-author" id="author-name">
+     Lisa Nafrathiloya
+    </div>
+    <div class="footer-institution" id="institution">
+     Program Studi Sistem Informasi, Universitas Mulawarman
+    </div>
+    <div class="footer-copyright" id="copyright-text">
+     © 2025 | Sistem Informasi Geografis
+    </div>
+   </footer>
+  </div>
+  <script>
+        const defaultConfig = {
+            main_title: "Peta Persebaran Persawahan dan Kemiringan Lereng di Kabupaten Sleman Tahun 2025",
+            subtitle: "Web GIS Informasi Pertanian Kabupaten Sleman",
+            map_description: "Peta ini merupakan peta informasi spasial yang menampilkan persebaran wilayah persawahan di Kabupaten Sleman serta kondisi kemiringan lereng sebagai faktor pendukung pertanian.",
+            slope_title: "Peta Klasifikasi Kemiringan Lereng",
+            slope_description: "Analisis kemiringan lereng digunakan untuk mengetahui tingkat kesesuaian lahan terhadap aktivitas persawahan.",
+            classification_title: "Klasifikasi Wilayah Persawahan",
+            classification_description: "Wilayah persawahan diklasifikasikan berdasarkan karakteristik lahan dan kondisi topografi.",
+            info_title: "Informasi Wilayah Kabupaten Sleman",
+            districts_number: "17",
+            land_area: "15.918",
+            author_name: "Lisa Nafrathiloya",
+            institution: "Program Studi Sistem Informasi, Universitas Mulawarman",
+            copyright_text: "© 2025 | Sistem Informasi Geografis",
+            header_color: "#2d6a2d",
+            background_color: "#f5f9f5",
+            text_color: "#2d4a2d",
+            accent_color: "#4a8f4a",
+            surface_color: "#ffffff"
+        };
+
+        async function onConfigChange(config) {
+            document.getElementById('main-title').textContent = config.main_title || defaultConfig.main_title;
+            document.getElementById('subtitle').textContent = config.subtitle || defaultConfig.subtitle;
+            document.getElementById('map-description').textContent = config.map_description || defaultConfig.map_description;
+            document.getElementById('slope-title').textContent = config.slope_title || defaultConfig.slope_title;
+            document.getElementById('slope-description').textContent = config.slope_description || defaultConfig.slope_description;
+            document.getElementById('classification-title').textContent = config.classification_title || defaultConfig.classification_title;
+            document.getElementById('classification-description').textContent = config.classification_description || defaultConfig.classification_description;
+            document.getElementById('info-title').textContent = config.info_title || defaultConfig.info_title;
+            document.getElementById('districts-number').textContent = config.districts_number || defaultConfig.districts_number;
+            document.getElementById('land-area').textContent = config.land_area || defaultConfig.land_area;
+            document.getElementById('author-name').textContent = config.author_name || defaultConfig.author_name;
+            document.getElementById('institution').textContent = config.institution || defaultConfig.institution;
+            document.getElementById('copyright-text').textContent = config.copyright_text || defaultConfig.copyright_text;
+
+            const headerColor = config.header_color || defaultConfig.header_color;
+            const backgroundColor = config.background_color || defaultConfig.background_color;
+            const textColor = config.text_color || defaultConfig.text_color;
+            const accentColor = config.accent_color || defaultConfig.accent_color;
+            const surfaceColor = config.surface_color || defaultConfig.surface_color;
+
+            document.body.style.backgroundColor = backgroundColor;
+            document.body.style.color = textColor;
+
+            const h2Elements = document.querySelectorAll('h2');
+            h2Elements.forEach(h2 => {
+                h2.style.color = headerColor;
+                h2.style.borderBottomColor = accentColor;
+            });
+
+            const sections = document.querySelectorAll('.info-section, .image-section, .info-card');
+            sections.forEach(section => {
+                section.style.backgroundColor = surfaceColor;
+            });
+
+            document.querySelector('.map-section').style.backgroundColor = surfaceColor;
+            document.querySelector('.map-container').style.borderColor = accentColor;
+        }
+
+        function mapToCapabilities(config) {
+            return {
+                recolorables: [
+                    {
+                        get: () => config.header_color || defaultConfig.header_color,
+                        set: (value) => {
+                            config.header_color = value;
+                            if (window.elementSdk) {
+                                window.elementSdk.setConfig({ header_color: value });
+                            }
+                        }
+                    },
+                    {
+                        get: () => config.background_color || defaultConfig.background_color,
+                        set: (value) => {
+                            config.background_color = value;
+                            if (window.elementSdk) {
+                                window.elementSdk.setConfig({ background_color: value });
+                            }
+                        }
+                    },
+                    {
+                        get: () => config.text_color || defaultConfig.text_color,
+                        set: (value) => {
+                            config.text_color = value;
+                            if (window.elementSdk) {
+                                window.elementSdk.setConfig({ text_color: value });
+                            }
+                        }
+                    },
+                    {
+                        get: () => config.accent_color || defaultConfig.accent_color,
+                        set: (value) => {
+                            config.accent_color = value;
+                            if (window.elementSdk) {
+                                window.elementSdk.setConfig({ accent_color: value });
+                            }
+                        }
+                    },
+                    {
+                        get: () => config.surface_color || defaultConfig.surface_color,
+                        set: (value) => {
+                            config.surface_color = value;
+                            if (window.elementSdk) {
+                                window.elementSdk.setConfig({ surface_color: value });
+                            }
+                        }
+                    }
+                ],
+                borderables: [],
+                fontEditable: undefined,
+                fontSizeable: undefined
+            };
+        }
+
+        function mapToEditPanelValues(config) {
+            return new Map([
+                ["main_title", config.main_title || defaultConfig.main_title],
+                ["subtitle", config.subtitle || defaultConfig.subtitle],
+                ["map_description", config.map_description || defaultConfig.map_description],
+                ["slope_title", config.slope_title || defaultConfig.slope_title],
+                ["slope_description", config.slope_description || defaultConfig.slope_description],
+                ["classification_title", config.classification_title || defaultConfig.classification_title],
+                ["classification_description", config.classification_description || defaultConfig.classification_description],
+                ["info_title", config.info_title || defaultConfig.info_title],
+                ["districts_number", config.districts_number || defaultConfig.districts_number],
+                ["land_area", config.land_area || defaultConfig.land_area],
+                ["author_name", config.author_name || defaultConfig.author_name],
+                ["institution", config.institution || defaultConfig.institution],
+                ["copyright_text", config.copyright_text || defaultConfig.copyright_text]
+            ]);
+        }
+
+        if (window.elementSdk) {
+            window.elementSdk.init({
+                defaultConfig,
+                onConfigChange,
+                mapToCapabilities,
+                mapToEditPanelValues
+            });
+        }
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9b513fe423d2d439',t:'MTc2NjkyNjkyMC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
